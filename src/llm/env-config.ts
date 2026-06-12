@@ -1,14 +1,13 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-export type ResolvedLLMProvider = 'ollama' | 'openai' | 'openrouter' | 'groq' | 'mock';
+export type ResolvedLLMProvider = 'ollama' | 'openai' | 'openrouter' | 'groq';
 
 export interface ResolvedLLMSettings {
   provider: ResolvedLLMProvider;
   model: string;
   apiKey?: string;
   baseUrl: string;
-  useMock: boolean;
 }
 
 const PROVIDER_DEFAULTS: Record<string, { baseUrl: string; model: string; apiKeyEnv: string }> = {
@@ -61,22 +60,9 @@ export function resolveLLMFromEnv(cli?: {
   apiKey?: string;
   baseUrl?: string;
 }): ResolvedLLMSettings {
-  const useMock =
-    process.env.USE_MOCK_AI === 'true' ||
-    process.env.USE_MOCK_AI === '1';
+  const providerName = (cli?.provider || process.env.LLM_PROVIDER || 'openrouter').toLowerCase();
 
-  const providerName = (cli?.provider || process.env.LLM_PROVIDER || 'ollama').toLowerCase();
-
-  if (useMock) {
-    return {
-      provider: 'mock',
-      model: cli?.model || 'mock',
-      baseUrl: '',
-      useMock: true,
-    };
-  }
-
-  const defaults = PROVIDER_DEFAULTS[providerName] || PROVIDER_DEFAULTS.ollama;
+  const defaults = PROVIDER_DEFAULTS[providerName] || PROVIDER_DEFAULTS.openrouter;
 
   const apiKey =
     cli?.apiKey ||
@@ -87,10 +73,9 @@ export function resolveLLMFromEnv(cli?: {
   const model = cli?.model || process.env.LLM_MODEL || defaults.model;
 
   return {
-    provider: (providerName in PROVIDER_DEFAULTS ? providerName : 'ollama') as ResolvedLLMProvider,
+    provider: (providerName in PROVIDER_DEFAULTS ? providerName : 'openrouter') as ResolvedLLMProvider,
     model,
     apiKey,
     baseUrl,
-    useMock: false,
   };
 }
