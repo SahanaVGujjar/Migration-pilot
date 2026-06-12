@@ -7,7 +7,7 @@ export type ProfileId =
   | 'angular-to-react'
   | 'react-to-angular';
 
-export type LLMProviderType = 'ollama' | 'openai' | 'openrouter' | 'groq' | 'mock';
+export type LLMProviderType = 'ollama' | 'openai' | 'openrouter' | 'groq';
 
 export type FileStatus =
   | 'pending'

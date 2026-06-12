@@ -1,14 +1,9 @@
 import { LLMProvider } from '../core/types';
 import { OllamaProvider } from './ollama';
 import { OpenAICompatibleProvider } from './openai-compatible';
-import { MockLLMProvider } from './mock-provider';
 import { ResolvedLLMSettings } from './env-config';
 
 export function createLLMProviderFromSettings(settings: ResolvedLLMSettings): LLMProvider {
-  if (settings.useMock || settings.provider === 'mock') {
-    return new MockLLMProvider();
-  }
-
   if (settings.provider === 'ollama') {
     return new OllamaProvider(settings.model, settings.baseUrl);
   }
@@ -39,7 +34,6 @@ export function createLLMProvider(
     model,
     baseUrl,
     apiKey,
-    useMock: false,
   });
 }
 
